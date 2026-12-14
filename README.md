@@ -46,7 +46,7 @@ Use Node.js 24.6 or newer, npm, MongoDB Community with `mongod` on PATH, and Goo
 On a fresh checkout, create the local files once. Keep existing configuration if already present.
 
 ```sh
-git clone --single-branch --branch codex/accessplus-submission https://github.com/pravin-4620/AccessPlus.git
+git clone https://github.com/pravin-4620/AccessPlus.git
 cd AccessPlus
 npm ci
 cp -n backend/.env.example backend/.env
