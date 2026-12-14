@@ -2,6 +2,10 @@
 
 A building can have a wheelchair ramp and still be inaccessible when a delivery van blocks it. AccessPlus lets visitors check recent conditions before travelling, report barriers and confirm when access returns.
 
+[Open the temporary live demo](https://osculant-joanne-nonpolemically.ngrok-free.dev/) · [See screenshots and walkthrough](#demo) · [Run locally](#local-setup)
+
+On the first visit, ngrok may show a **Visit Site** button. The demo runs while the host computer and tunnel are online. Explore works without an account. Use a fictional name and a unique test password to try reporting. This public sandbox has its own database, 15 fictional places and text-only reporting. Please leave personal information out of public reports.
+
 ![AccessPlus home page with Explore map and Status guide actions](docs/screenshots/home.png)
 
 ## What visitors can do
@@ -68,6 +72,18 @@ For the first local administrator, follow the [administrator setup instructions]
 - The API reads `PORT`, `CLIENT_URL`, `NODE_ENV` and `MONGODB_URI` from the backend environment. Use an exact browser origin without a trailing slash. The database URL must include the database name. Run `node scripts/auth-keys.mjs` once to populate blank JWT key fields in the local backend environment. Existing nonempty fields are preserved. Text reports work without Cloudinary. Photo uploads and the live `npm run test:cloudinary` suite require all three backend Cloudinary settings.
 - Vite exposes `VITE_API_BASE_URL` to the browser. Keep all private settings in the backend. If changing the web port in `frontend/vite.config.ts`, update `CLIENT_URL` too. If changing the API port, update the frontend URL.
 - The helper starts the `accessplus` replica set on 127.0.0.1 port 27018. The API defaults to `accessplus_dev`. Tests always use `accessplus_test` on that local replica set regardless of the development URI.
+
+## Validation and error handling
+
+A report passes through the React form, Axios, Express middleware and a service before MongoDB stores it. Shared Zod schemas validate the request and response. The API derives the reporter name from the signed-in account. A successful submission returns HTTP 201. A committed transition then prompts subscribed browsers to refresh their view.
+
+| Case                                    | API response | Recovery                                                 |
+| --------------------------------------- | ------------ | -------------------------------------------------------- |
+| Invalid observation or coordinates      | 400          | Correct the form and resubmit.                           |
+| Missing session                         | 401          | Sign in to submit or check a report.                     |
+| Author tries to verify their own report | 403          | Ask a different visitor to check it.                     |
+| Outdated revision or repeated check     | 409          | Reload the latest observation and review its activity.   |
+| Photo service unavailable               | 503          | Remove the photo to submit a text report or retry later. |
 
 ## Verification
 
