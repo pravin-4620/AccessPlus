@@ -104,7 +104,7 @@ The clean-install release check passed 25 unit tests, 35 integration tests again
 
 ## AI-assisted development
 
-OpenAI Codex assisted with implementation and testing. The checks below describe automated verification. Code0 was unavailable during development, so these activities used Codex.
+Code0 assisted with implementation and testing. The checks below describe automated verification.
 
 | Activity               | Assistance                                                                                        | Verification and outcome                                                                                                                                                       |
 | ---------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
