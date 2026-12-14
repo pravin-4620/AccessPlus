@@ -1,0 +1,42 @@
+{
+  "name": "@accessplus/backend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "dev": "node --watch src/server.ts",
+    "start": "node dist/server.js",
+    "admin:setup": "node src/scripts/setupAdmin.ts",
+    "seed": "node src/scripts/seed.ts"
+  },
+  "dependencies": {
+    "@accessplus/shared": "0.0.0",
+    "bcrypt": "6.0.0",
+    "cloudinary": "2.11.0",
+    "cookie": "1.1.1",
+    "cookie-parser": "1.4.7",
+    "cors": "2.8.6",
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.6",
+    "helmet": "9.0.0",
+    "jsonwebtoken": "9.0.3",
+    "mongoose": "9.13.4",
+    "multer": "2.5.0",
+    "sharp": "0.35.6",
+    "socket.io": "4.8.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "6.0.0",
+    "@types/cookie-parser": "1.4.10",
+    "@types/cors": "2.8.19",
+    "@types/express": "5.0.6",
+    "@types/jsonwebtoken": "9.0.10",
+    "@types/multer": "2.3.0",
+    "@types/supertest": "7.2.1",
+    "supertest": "7.3.2"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "accessplus",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24.6"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n shared,api,web \"tsc -w -p shared\" \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "db:start": "node scripts/database.mjs start",
+    "db:stop": "node scripts/database.mjs stop",
+    "build": "npm run build --workspaces",
+    "build:release": "npm run build -w shared && npm run build -w backend && VITE_API_BASE_URL=/api/v1 npm run build -w frontend -- --outDir dist-release",
+    "start:release": "NODE_ENV=production SERVE_WEB=1 npm start -w backend",
+    "check:release": "npm run check && npm run test:release",
+    "test:release": "npm run build:release && playwright test --config playwright.release.config.ts",
+    "typecheck": "npm run typecheck --workspaces && tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run backend/tests/unit",
+    "test:integration": "vitest run backend/tests/integration",
+    "test:e2e": "playwright test",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:integration && npm run build && npm run test:e2e",
+    "prepare": "npm run build -w shared",
+    "predev": "npm run build -w shared",
+    "precheck": "npm run build -w shared",
+    "admin:setup": "npm run admin:setup -w backend",
+    "seed": "npm run seed -w backend",
+    "test:cloudinary": "npm run build -w shared && vitest run backend/tests/live && LIVE_CLOUDINARY=1 playwright test e2e/reports.spec.ts"
+  },
+  "version": "0.0.0",
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "concurrently": "10.1.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "4.1.12"
+  }
+}

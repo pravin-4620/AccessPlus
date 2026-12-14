@@ -1,0 +1,77 @@
+.checks {
+  margin-block: 2rem;
+  padding-block: 1.4rem;
+  border-top: 2px solid var(--color-ink);
+}
+.checks-head,
+.strength,
+.check-actions,
+.checks li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.checks-head,
+.checks li {
+  justify-content: space-between;
+}
+.entry .checks-head :is(h2, .eyebrow) {
+  margin: 0;
+}
+.strength {
+  margin-top: 1.4rem;
+  align-items: baseline;
+}
+.strength strong {
+  font: 600 2rem/1 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.strength-track {
+  height: 0.9rem;
+  border: 1.5px solid;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: white;
+  margin: 0.9rem 0;
+}
+.strength-track div {
+  height: 100%;
+  background: var(--color-grape);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .strength-track div {
+    animation: meter-fill 0.65s ease-out both;
+    transition: width 0.45s ease-out;
+  }
+}
+.checks .check-actions button:not(.primary) {
+  background: var(--color-lilac);
+  box-shadow: 2px 2px;
+}
+.checks .check-actions button:not(.primary):hover {
+  background: var(--color-sun);
+}
+.entry .checks p {
+  font-size: 1rem;
+  margin: 0.85rem 0;
+}
+.check-actions {
+  padding-block: 0.6rem;
+}
+.checks .action {
+  border: 1px solid var(--color-ink);
+}
+.checks h3 {
+  font: 600 1.2rem var(--font-display);
+  margin: 1.6rem 0 0.6rem;
+}
+.checks li {
+  border-top: 1px solid var(--color-line);
+  padding-block: 0.8rem;
+}
+.checks time {
+  font: 500 0.82rem var(--font-mono);
+  color: var(--color-muted);
+}

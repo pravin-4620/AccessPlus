@@ -1,0 +1,120 @@
+.account-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: end;
+}
+.inbox-link {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.inbox-link:hover {
+  background: #1220190e;
+}
+.inbox-link b {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  font: 600 0.75rem/1.25rem var(--font-display);
+  min-width: 1.25rem;
+  text-align: center;
+  background: var(--color-lime);
+  color: var(--color-ink);
+  border-radius: 1rem;
+  padding-inline: 0.25rem;
+}
+.inbox ol {
+  margin-block: 2rem;
+  border-top: 2px solid var(--color-ink);
+}
+.inbox li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--color-line);
+  overflow-wrap: anywhere;
+}
+.inbox li > svg {
+  align-self: start;
+  background: #e6e9e2;
+  padding: 0.65rem;
+  height: 2.75rem;
+  width: 2.75rem;
+  border-radius: 50%;
+  color: var(--color-ink);
+}
+.inbox .unread > svg {
+  background: var(--color-lime);
+}
+.inbox li h2 {
+  margin: 0.3rem 0 0;
+  font-size: clamp(1.12rem, 2vw, 1.4rem);
+}
+.inbox time,
+.read-label {
+  font: 500 0.8rem/1.4 var(--font-mono);
+  color: var(--color-muted);
+}
+.inbox .more {
+  width: fit-content;
+  max-width: 100%;
+}
+.inbox .more svg {
+  flex: none;
+}
+.inbox li .action {
+  border: 1px solid var(--color-line);
+  padding: 0.6rem 1rem;
+}
+@media (max-width: 1300px) {
+  .account-tools .preferences span {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .account-tools {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 0.1rem;
+  }
+}
+@media (max-width: 620px) {
+  .inbox li {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .inbox li :is(.action, .read-label) {
+    grid-column: 2;
+  }
+}
+.inbox-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+.delivery {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-muted);
+  font: 500 0.83rem var(--font-mono);
+}
+.delivery::before {
+  content: "";
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  background: var(--color-amber);
+}
+.delivery[data-connected="true"]::before {
+  background: var(--color-forest);
+  box-shadow: 0 0 0 3px #17643e1a;
+}

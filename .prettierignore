@@ -1,0 +1,9 @@
+.local
+dist
+package-lock.json
+test-results
+playwright-report
+coverage
+dist-e2e
+
+dist-release
