@@ -1,6 +1,43 @@
 # AccessPlus
 
-Phase 10 adds a [single-origin release build, browser recovery and deployment checks](docs/release.md). Phase 09 introduced [administration, moderation and reporting analytics](docs/administration.md). Phase 08 introduced [private profiles, contribution history and reputation](docs/profile.md). Earlier phases introduced [live map updates and notifications](docs/live.md). It builds on [community checks and evidence scoring](docs/intelligence.md), [community reports](http://localhost:5174/reports) and [photographic evidence](docs/reporting.md). See [geographic discovery](docs/discovery.md), [authentication](docs/authentication.md) and [the design system](docs/design-system.md).
+A building can have a wheelchair ramp and still be inaccessible when a delivery van blocks it. AccessPlus lets visitors check recent conditions before travelling, report barriers and confirm when access returns.
+
+![AccessPlus home page with Explore map and Status guide actions](docs/screenshots/home.png)
+
+## What visitors can do
+
+- Search for nearby facilities, filter by feature or condition and switch between map markers and a keyboard-accessible list.
+- Check when a feature was observed, who reported it and how strong the evidence is. Submit a dated observation with optional photographic evidence.
+- Confirm or dispute another visitor’s report, report a fix and receive updates about contributions. A new or edited report displays the poster’s profile name publicly.
+- Review contribution history, adjust motion and contrast preferences, or sign in as an administrator to moderate reports, manage facilities and accounts, and inspect the audit log.
+
+## Demo
+
+The screenshots show fictional Chennai facilities on a real map. The elevator observation is an example added after seeding. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+![Explore shows the map, filters and an unavailable elevator reported at Botanical Walk](docs/screenshots/explore.png)
+
+![Facility detail shows the barrier, verification date, evidence score and listed features](docs/screenshots/facility.png)
+
+### Try a resolution in three browser profiles
+
+1. Start the app with the seed step below. Register three different accounts in isolated browser profiles. Use fictional display names.
+2. In Explore, open Egmore Reading Room and add a report for an unavailable ramp. Describe the obstruction and confirm the location. Keep Explore open in another signed-in profile to see the update.
+3. As the second member, open **Check report** and choose **Barrier cleared**. Explore shows one pending clearance.
+4. As the third member, confirm clearance within 24 hours. Both checks must follow the last confirmation of the barrier. The issue closes and remains in history. With no other evidence the place becomes unverified. Other open barriers still count.
+
+## MERN architecture
+
+| Layer        | Implementation                                                                                                                                                                                     |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Browser      | React, Vite, TypeScript and React Router. Tailwind CSS, Framer Motion and Lucide provide styling, motion and icons. Leaflet renders map tiles and clusters markers.                                |
+| API          | Express on Node.js. Middleware checks input, sessions and roles. Controllers delegate to services for reporting, scoring and moderation. Axios sends requests and TanStack Query caches responses. |
+| Storage      | MongoDB and Mongoose. GeoJSON points and 2dsphere indexes support nearby queries. Transactions keep reports, checks, status transitions and notifications consistent.                              |
+| Contracts    | Shared Zod schemas validate data at runtime and supply TypeScript types to both workspaces.                                                                                                        |
+| Updates      | MongoDB change streams deliver committed changes to the Socket.IO service. Signed-in browsers refresh affected REST queries. Active Explore views also poll every 15 seconds.                      |
+| Integrations | OpenStreetMap tiles, Nominatim place search and optional Cloudinary image storage. Sharp checks and processes images before upload.                                                                |
+
+The [scoring service](backend/src/services/intelligence.ts) weighs age, photos, contributor history and independent checks. Its score describes evidence strength. A 32/100 score does **not** mean a visitor has a 32% chance of entering.
 
 ## Local setup
 
@@ -9,6 +46,8 @@ Use Node.js 24.6 or newer, npm, MongoDB Community with `mongod` on PATH, and Goo
 On a fresh checkout, create the local files once. Keep existing configuration if already present.
 
 ```sh
+git clone https://github.com/pravin-4620/AccessPlus.git
+cd AccessPlus
 npm ci
 cp -n backend/.env.example backend/.env
 cp -n frontend/.env.example frontend/.env
@@ -38,9 +77,26 @@ Run `npm run check` with the local replica set running. This builds shared contr
 
 Use `npm run format` to format sources. After `npm run build`, run the compiled API with `npm start -w backend`. The static frontend bundle is in `frontend/dist`.
 
-## Workspace boundaries
+## Testing and limitations
 
-- `shared` exports Zod response contracts. npm builds it during installation and watches it during development.
-- `backend` separates configuration, routing, controllers, readiness checks and error handling. Node strips TypeScript in development. TypeScript emits JavaScript with rewritten import extensions for compiled execution.
-- `frontend` owns Vite, React, Tailwind, the query client, the HTTP client and the readiness view.
-- `e2e` checks live browser communication, failure while offline and recovery with a new response timestamp.
+The clean-install release check passed 25 unit tests, 35 integration tests against MongoDB, 21 browser tests and 3 compiled-release tests. The suites use Vitest, Supertest, Playwright and axe. The separate live Cloudinary suite requires credentials and was excluded from this run.
+
+- Seed records are fictional and excluded from production. No citywide live outage feed is connected. A separate account cannot prove a separate person or a physical visit.
+- Observations lose half their weight every 48 hours and can become stale after 96 hours without fresh checks. Scheduled recalculation can lag by a review interval.
+- Map tiles and geocoding depend on external providers. The facility list remains available when tiles fail. Local MongoDB needs replica-set support for transactions and change streams.
+- Automated accessibility checks cover specific flows. Further testing with assistive technology users would improve confidence.
+
+## AI-assisted development
+
+OpenAI Codex assisted with implementation and testing. The checks below describe automated verification. Code0 was unavailable during development, so these activities used Codex.
+
+| Activity               | Assistance                                                                                        | Verification and outcome                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Geographic discovery   | Implemented the facility preview query and map/list links.                                        | [API tests](backend/tests/integration/reports.test.ts) check that nearby results and details contain the saved report and reject a forged reporter name.                       |
+| Community verification | Updated the voting service to let a returning visitor report a fix.                               | [Integration tests](backend/tests/integration/reports.test.ts) verify that a replacement archives the old check, a duplicate returns 409 and two visitors can close a barrier. |
+| Live updates           | Connected Explore previews to query refreshes and added a multi-session scenario.                 | [Browser tests](e2e/reports.spec.ts) observe the new complaint, pending clearance and resolution across signed-in sessions.                                                    |
+| Debugging              | Traced an ambiguous browser assertion during navigation to duplicate bylines in the map and list. | Scoped the assertion to the report detail page and reran the full suite. Both Explore links remain available.                                                                  |
+
+## Technical guides
+
+[Discovery](docs/discovery.md) · [Reporting](docs/reporting.md) · [Scoring](docs/intelligence.md) · [Live delivery](docs/live.md) · [Authentication](docs/authentication.md) · [Profiles](docs/profile.md) · [Administration](docs/administration.md) · [Design](docs/design-system.md) · [Release](docs/release.md)
